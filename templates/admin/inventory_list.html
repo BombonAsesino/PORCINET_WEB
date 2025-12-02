@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Inventario (Admin) | Porcinet{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>Inventario (Administrador)</h4>
+    <a href="{{ url_for('admin_inventory_new') }}" class="btn btn-primary">
+      <i class="bi bi-plus-lg"></i> Nuevo producto
+    </a>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="alert alert-{{cat}} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th class="text-end">Cantidad</th>
+            <th>Unidad</th>
+            <th class="text-end">Costo unitario</th>
+            <th style="width: 200px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in productos %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ p.nombre_insumo }}</td>
+            <td>{{ p.categoria or '—' }}</td>
+            <td class="text-end">{{ '%.2f'|format(p.cantidad) }}</td>
+            <td>{{ p.unidad or '—' }}</td>
+            <td class="text-end">{{ '%.2f'|format(p.costo_unitario or 0) }}</td>
+            <td class="d-flex gap-2">
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{{ url_for('admin_inventory_edit', item_id=p.id) }}">
+                <i class="bi bi-pencil-square"></i> Editar
+              </a>
+              <form method="post"
+                    action="{{ url_for('admin_inventory_delete', item_id=p.id) }}"
+                    onsubmit="return confirm('¿Eliminar {{ p.nombre_insumo }}?');">
+                <button class="btn btn-sm btn-outline-danger" type="submit">
+                  <i class="bi bi-trash"></i> Borrar
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              No hay productos registrados.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <a href="{{ url_for('admin_home') }}" class="btn btn-outline-secondary mt-3">
+    ← Volver al dashboard
+  </a>
+</div>
+{% endblock %}

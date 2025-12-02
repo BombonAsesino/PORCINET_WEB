@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Registrarme | Porcinet{% endblock %}
+{% block content %}
+<style>
+  :root{
+    --pc-rose:#843a3a; --pc-rose-700:#6f2e2e;
+    --pc-border:rgba(15,23,42,.08); --pc-text:#2b1f1f; --pc-muted:#7a6f6f;
+  }
+
+  .reg-wrapper{
+    min-height:84vh; display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(900px 560px at 85% -10%, rgba(132,58,58,.14), transparent 60%),
+      linear-gradient(180deg,#FFF7EA,#F8EFE0);
+    position:relative; z-index:1;
+  }
+
+  /* Card PRO: glass + borde degradado + brillo */
+  .reg-card{
+    position:relative; width:100%; max-width:520px;
+    border-radius:18px; border:1px solid var(--pc-border);
+    background:rgba(255,255,255,.78); backdrop-filter:blur(10px);
+    box-shadow:0 14px 36px rgba(0,0,0,.10); overflow:hidden;
+    transition:transform .18s ease, box-shadow .28s ease, border-color .28s ease;
+  }
+  .reg-card::before{
+    content:""; position:absolute; inset:-1px; border-radius:20px; z-index:0;
+    background:linear-gradient(120deg, rgba(132,58,58,.22), rgba(255,247,234,.45), rgba(132,58,58,.18));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude; padding:1px;
+  }
+  .reg-card::after{
+    content:""; position:absolute; inset:0; z-index:0;
+    background:radial-gradient(280px 160px at 15% 0%, rgba(255,255,255,.55), transparent 60%);
+  }
+  .reg-card > *{ position:relative; z-index:1; }
+  .reg-card:hover{ transform:translateY(-3px); box-shadow:0 24px 60px rgba(0,0,0,.16); border-color:rgba(132,58,58,.22); }
+
+  /* Header con aro radiante */
+  .reg-head{ text-align:center; margin-bottom:1rem; }
+  .icon-ring{
+    width:58px; height:58px; border-radius:14px; display:grid; place-items:center;
+    margin:0 auto .6rem auto; color:#5b1f1f; font-size:1.35rem;
+    background:
+      radial-gradient(60% 60% at 30% 30%, #fff 0%, #fff6 55%, transparent 100%),
+      conic-gradient(from 0deg, #ffefe0, #e9b8a8, #c07878, #ffefe0);
+    border:1px solid rgba(132,58,58,.25); box-shadow:0 10px 26px rgba(132,58,58,.22);
+  }
+  .reg-title{ font-weight:800; color:var(--pc-text); letter-spacing:.2px; }
+  .reg-sub{ color:var(--pc-muted); margin-top:.25rem; }
+
+  /* Inputs */
+  .form-label{ font-weight:600; color:var(--pc-text); }
+  .form-control{
+    border-radius:12px; border:1px solid var(--pc-border); background:#fff;
+    padding:.75rem .9rem;
+  }
+  .form-control::placeholder{ color:#b9b2b2; }
+  .form-control:focus{
+    border-color:rgba(132,58,58,.35);
+    box-shadow:0 0 0 .2rem rgba(132,58,58,.18);
+  }
+
+  /* Botones */
+  .btn-porcinet{
+    background:var(--pc-rose); color:#fff; border:none; border-radius:12px;
+    font-weight:700; padding:.8rem 1rem;
+    box-shadow:0 10px 26px rgba(132,58,58,.22), inset 0 0 0 1px rgba(0,0,0,.05);
+    transition:transform .15s ease, box-shadow .25s ease, filter .2s ease;
+  }
+  .btn-porcinet:hover{ background:var(--pc-rose-700); transform:translateY(-1px); box-shadow:0 20px 56px rgba(132,58,58,.26); }
+
+  .btn-back{
+    border:1px solid var(--pc-border); color:var(--pc-text);
+    border-radius:12px; padding:.8rem 1rem; background:rgba(255,255,255,.86);
+    font-weight:600;
+  }
+  .btn-back:hover{ background:#fff; border-color:rgba(132,58,58,.25); }
+
+  .btn-outline-secondary{ border-radius:12px; padding:.8rem 1rem; background:rgba(255,255,255,.86); }
+
+  .alert{ border-radius:12px; }
+</style>
+
+<div class="reg-wrapper">
+  <div class="card reg-card p-4">
+    <div class="card-body">
+
+      <div class="reg-head">
+        <div class="icon-ring"><i class="bi bi-person-plus"></i></div>
+        <h4 class="reg-title mb-0">Crear cuenta</h4>
+        <p class="reg-sub mb-0">Registrate para usar Porcinet</p>
+      </div>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat,msg in msgs %}
+          <div class="alert alert-{{cat}} alert-dismissible fade show small py-2">{{msg}}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Nombre</label>
+          <input type="text" name="nombre" class="form-control form-control-lg" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Correo</label>
+          <input type="email" name="correo" class="form-control form-control-lg" placeholder="ejemplo@correo.com" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Contraseña</label>
+          <input type="password" name="contrasena" class="form-control form-control-lg" minlength="6" required>
+          <div class="form-text">Mínimo 6 caracteres.</div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button class="btn btn-porcinet btn-lg" type="submit">
+            <i class="bi bi-check2-circle me-1"></i> Registrarme
+          </button>
+          <a href="{{ url_for('login') }}" class="btn btn-back btn-lg">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Ya tengo cuenta
+          </a>
+          <a href="{{ url_for('landing') }}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left-circle me-1"></i> Regresar al inicio
+          </a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

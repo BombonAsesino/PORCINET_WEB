@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Porcinet{% endblock %}</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/panel.css') }}">
+
+  <style>
+    :root{
+      --tc-600:#8B3A3A; --tc-800:#6A2C2C;
+      --beige-50:#FFF7EA; --beige-100:#F6EBDC; --border:rgba(45,31,31,.12);
+      --glass:rgba(255,255,255,.82); --maxw:1180px;
+    }
+
+    html,body{
+      background:
+        radial-gradient(1200px 700px at -5% -10%, rgba(139,58,58,.12), transparent 60%),
+        radial-gradient(1100px 680px at 110% -10%, rgba(231,180,90,.12), transparent 60%),
+        linear-gradient(180deg,var(--beige-50),var(--beige-100));
+      min-height:100%; overflow-x:hidden; color:#2d1f1f;
+    }
+
+    /* ===== Canvas Partículas ===== */
+    #pc-canvas{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    /* ===== Navbar ===== */
+    .pc-navbar{
+      position:sticky; top:0; z-index:3;
+      background:var(--glass); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      box-shadow:0 12px 28px rgba(0,0,0,.08);
+    }
+
+    /* ==== LOGO SOLO ==== */
+    .brand-logo{
+      height:100px;           /* << Ajustá aquí el tamaño */
+      width:auto;
+      display:block;
+      object-fit:contain;
+      margin:4px 0;
+      filter:drop-shadow(0px 2px 3px rgba(0,0,0,.18));
+      transition:transform .25s ease;
+    }
+    .brand-logo:hover{
+      transform:scale(1.06);
+    }
+
+    /* Botones */
+    .btn-porcinet{
+      background:linear-gradient(135deg,var(--tc-600),var(--tc-800));
+      color:#fff !important; border:none; border-radius:999px;
+      padding:.65rem 1.15rem; font-weight:800;
+      box-shadow:0 12px 28px rgba(139,58,58,.28);
+      transition:.25s;
+    }
+    .btn-porcinet:hover{ transform:translateY(-3px); filter:brightness(1.06); }
+
+    .btn-ghost{
+      border:2px solid var(--tc-600); border-radius:999px;
+      padding:.65rem 1.15rem; font-weight:700; background:transparent;
+      color:var(--tc-600); transition:.25s;
+    }
+    .btn-ghost:hover{ background:rgba(139,58,58,.10); }
+
+    footer{
+      background:var(--glass); border-top:1px solid var(--border);
+      box-shadow:0 10px 28px rgba(0,0,0,.08); position:relative; z-index:2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Partículas -->
+  <canvas id="pc-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg pc-navbar">
+    <div class="container" style="max-width:var(--maxw);">
+
+      <!-- ✅ SOLO LOGO -->
+      <a class="navbar-brand" href="{{ url_for('landing') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Porcinet" class="brand-logo">
+      </a>
+
+      <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#pcNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="pcNav">
+        <div class="ms-auto d-flex gap-2">
+          {% if session.get('usuario_id') %}
+            <a class="btn btn-ghost" href="{{ url_for('logout') }}">
+              <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+            </a>
+          {% else %}
+            <a class="btn btn-porcinet" href="{{ url_for('register') }}">
+              <i class="bi bi-person-plus-fill me-1"></i> Registrarme
+            </a>
+            <a class="btn btn-ghost" href="{{ url_for('login') }}">
+              <i class="bi bi-door-open me-1"></i> Iniciar sesión
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <main class="container py-5" style="max-width:var(--maxw); position:relative; z-index:1;">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-4 small text-center">
+    © Porcinet — Salud • Alimentación • Alertas • Inventario
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Partículas -->
+  <script>
+  (()=>{const c=document.getElementById('pc-canvas'),x=c.getContext('2d');let w,h,p=[];const C=['rgba(139,58,58,0.22)','rgba(231,180,90,0.22)','rgba(252,239,217,0.26)'];function r(){w=c.width=innerWidth;h=c.height=innerHeight;p=Array.from({length:65},()=>({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*4,s:.25+Math.random(),a:Math.random()*6.28,ax:.3+Math.random()}));}function d(){x.clearRect(0,0,w,h);p.forEach(o=>{o.y-=o.s;o.x+=Math.sin(o.a+=.01)*o.ax;if(o.y<-10)o.y=h+10,o.x=Math.random()*w;x.beginPath(),x.fillStyle=C[(Math.random()*C.length)|0],x.arc(o.x,o.y,o.r,0,7),x.fill()});requestAnimationFrame(d);}addEventListener('resize',r);r();d();})();
+  </script>
+
+</body>
+</html>

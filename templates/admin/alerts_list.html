@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Alertas | Admin Porcinet{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="mb-3">Alertas</h4>
+
+  <h6 class="mt-3">Próximas</h6>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead><tr><th>Fecha</th><th>Título</th><th>Estado</th><th>Usuario</th></tr></thead>
+      <tbody>
+        {% for a in proximas %}
+        <tr><td>{{ a.cuando }}</td><td>{{ a.titulo }}</td><td>{{ a.estado }}</td><td>{{ a.usuario_id }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">—</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h6 class="mt-3">Vencidas</h6>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead><tr><th>Fecha</th><th>Título</th><th>Estado</th><th>Usuario</th></tr></thead>
+      <tbody>
+        {% for a in vencidas %}
+        <tr><td>{{ a.cuando }}</td><td>{{ a.titulo }}</td><td>{{ a.estado }}</td><td>{{ a.usuario_id }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">—</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h6 class="mt-3">Hechas</h6>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+      <thead><tr><th>Fecha</th><th>Título</th><th>Estado</th><th>Usuario</th></tr></thead>
+      <tbody>
+        {% for a in hechas %}
+        <tr><td>{{ a.cuando }}</td><td>{{ a.titulo }}</td><td>{{ a.estado }}</td><td>{{ a.usuario_id }}</td></tr>
+        {% else %}<tr><td colspan="4" class="text-muted">—</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

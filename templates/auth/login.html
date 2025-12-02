@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión | Porcinet{% endblock %}
+{% block content %}
+<style>
+  :root{
+    --tc-600:#8B3A3A; --tc-700:#6F2E2E; --tc-800:#5c2424;
+    --bg-1:#FFF7EA; --bg-2:#F8EFE0;
+    --paper:#ffffff;
+    --text:#2b1f1f; --muted:#7a6f6f;
+    --border:rgba(45,31,31,.12);
+    --ring:rgba(139,58,58,.28);
+    --shadow:0 16px 40px rgba(0,0,0,.12);
+    --shadow-lg:0 28px 68px rgba(0,0,0,.18);
+  }
+
+  .login-wrapper{
+    min-height:84vh; display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(900px 560px at 85% -10%, rgba(139,58,58,.14), transparent 60%),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    position:relative; z-index:1; padding:24px 12px;
+  }
+
+  /* Tarjeta principal (glass + borde gradiente) */
+  .login-card{
+    width:100%; max-width:540px; border-radius:20px; overflow:hidden;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.82); backdrop-filter: blur(10px) saturate(120%);
+    box-shadow: var(--shadow);
+    transition: transform .18s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .login-card::before{
+    content:""; position:absolute; inset:-1px; border-radius:22px; pointer-events:none;
+    padding:1px; 
+    background:linear-gradient(120deg, rgba(139,58,58,.28), rgba(255,247,234,.65), rgba(139,58,58,.22));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+  .login-card:hover{ transform:translateY(-3px); box-shadow: var(--shadow-lg); border-color:rgba(139,58,58,.24); }
+
+  /* Header */
+  .login-head{ text-align:center; margin-bottom:1rem; }
+  .icon-ring{
+    width:62px; height:62px; border-radius:16px; display:grid; place-items:center;
+    margin:0 auto .7rem; color:#5b1f1f; font-size:1.45rem;
+    background:
+      radial-gradient(60% 60% at 30% 30%, #fff 0%, #fff6 55%, transparent 100%),
+      conic-gradient(from 0deg, #ffefe0, #e8b7a6, #bf7676, #ffefe0);
+    border:1px solid rgba(139,58,58,.25); box-shadow:0 12px 28px rgba(139,58,58,.22);
+  }
+  .login-title{ font-weight:900; letter-spacing:.2px; color:var(--text); }
+  .login-sub{ color:var(--muted); margin-top:.2rem; }
+
+  /* Inputs con icono */
+  .form-label{ font-weight:700; color:var(--text); }
+  .input-icon{
+    position:relative;
+  }
+  .input-icon .bi{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.6;
+    pointer-events:none;
+  }
+  .form-control{
+    border-radius:14px; border:1px solid var(--border); background:#fff;
+    padding:.78rem .9rem .78rem 2.3rem; font-weight:500;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .form-control:focus{
+    border-color:rgba(139,58,58,.35);
+    box-shadow:0 0 0 .22rem var(--ring);
+  }
+
+  /* Toggle de contraseña */
+  .toggle-pass{
+    position:absolute; right:10px; top:50%; transform:translateY(-50%);
+    border:none; background:transparent; padding:.2rem .4rem; border-radius:10px;
+    color:#6b5a5a;
+  }
+  .toggle-pass:focus-visible{ outline:2px solid transparent; box-shadow:0 0 0 .22rem var(--ring); }
+
+  /* Botones */
+  .btn-porcinet{
+    background:linear-gradient(135deg, var(--tc-600), var(--tc-800));
+    color:#fff !important; border:none; border-radius:14px;
+    font-weight:900; padding:.85rem 1rem; letter-spacing:.25px;
+    box-shadow:0 16px 32px rgba(139,58,58,.32);
+    transition:transform .18s ease, box-shadow .22s ease, filter .2s ease;
+  }
+  .btn-porcinet:hover{
+    background:linear-gradient(135deg, var(--tc-700), var(--tc-800));
+    transform:translateY(-2px); filter:brightness(1.04);
+    box-shadow:0 22px 40px rgba(139,58,58,.42);
+  }
+  .btn-back{
+    border:1px solid var(--border); color:var(--text); border-radius:14px;
+    padding:.85rem 1rem; background:rgba(255,255,255,.9); font-weight:700;
+  }
+  .btn-back:hover{ background:#fff; border-color:rgba(139,58,58,.25); }
+
+  .btn-outline-secondary{
+    border-radius:14px; padding:.85rem 1rem; background:rgba(255,255,255,.92);
+    border:1px solid var(--border); font-weight:700; color:#4a3a3a;
+  }
+  .btn-outline-secondary:hover{ background:#fff5ec; border-color:rgba(139,58,58,.25); }
+
+  .alert{ border-radius:14px; }
+
+  /* Accesibilidad */
+  :focus-visible{
+    outline:2px solid transparent;
+    box-shadow:0 0 0 .22rem var(--ring);
+    border-radius:12px;
+  }
+</style>
+
+<div class="login-wrapper">
+  <div class="card login-card p-4 p-md-4">
+    <div class="card-body">
+
+      <!-- Encabezado -->
+      <div class="login-head">
+        <div class="icon-ring"><i class="bi bi-person-circle"></i></div>
+        <h4 class="login-title mb-0">Iniciar sesión</h4>
+        <p class="login-sub mb-0">Accedé a tu panel de Porcinet</p>
+      </div>
+
+      <!-- Flash messages (oculta 'Sesión cerrada' y categoría info) -->
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}
+        {% if cat != 'info' and msg != 'Sesión cerrada' %}
+          <div class="alert alert-{{cat}} alert-dismissible fade show small py-2">{{ msg }}</div>
+        {% endif %}
+      {% endfor %}
+      {% endwith %}
+
+      <form method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Correo electrónico</label>
+          <div class="input-icon">
+            <i class="bi bi-envelope"></i>
+            <input type="email" name="correo" class="form-control form-control-lg" placeholder="ejemplo@correo.com" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label">Contraseña</label>
+          <div class="input-icon">
+            <i class="bi bi-shield-lock"></i>
+            <input id="pc-pass" type="password" name="contrasena" class="form-control form-control-lg" minlength="6" required>
+            <button type="button" class="toggle-pass" aria-label="Mostrar u ocultar contraseña" onclick="(function(btn){const i=document.getElementById('pc-pass'); const isPass=i.type==='password'; i.type=isPass?'text':'password'; btn.innerHTML=isPass?'<i class=&quot;bi bi-eye-slash&quot;></i>':'<i class=&quot;bi bi-eye&quot;></i>'; })(this)">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button class="btn btn-porcinet btn-lg" type="submit">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Acceder
+          </button>
+          <a href="{{ url_for('register') }}" class="btn btn-back btn-lg">
+            <i class="bi bi-person-plus me-1"></i> Crear cuenta
+          </a>
+          <a href="{{ url_for('landing') }}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-arrow-left me-1"></i> Regresar
+          </a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

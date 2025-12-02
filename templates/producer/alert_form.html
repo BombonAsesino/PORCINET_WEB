@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Nueva alerta | Porcinet{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:720px">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3" style="color:#1E5B3F">Nueva alerta</h5>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat,msg in msgs %}
+          <div class="alert alert-{{cat}} alert-dismissible fade show small py-2">{{msg}}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post" novalidate>
+        <div class="mb-3">
+          <label class="form-label">Título</label>
+          <input type="text" name="titulo" class="form-control" required placeholder="Ej. Vacuna de lechones">
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Fecha</label>
+            <input type="date" name="fecha" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Hora</label>
+            <input type="time" name="hora" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="mb-4 mt-3">
+          <label class="form-label">Descripción (opcional)</label>
+          <textarea name="descripcion" rows="3" class="form-control" placeholder="Detalles o notas"></textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary btn-pill" type="submit">
+            <i class="bi bi-check2-circle me-1"></i> Guardar
+          </button>
+          <a href="{{ url_for('alert_list') }}" class="btn btn-outline-secondary btn-pill">
+            <i class="bi bi-arrow-left-circle me-1"></i> Volver
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

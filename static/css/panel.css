@@ -1,0 +1,296 @@
+/* ================================
+   PORCINET • UI Refined (solo CSS)
+   - Mantiene mismas clases/selectores
+   - Mejora contraste, accesibilidad y micro-interacciones
+   - Incluye modo oscuro opcional y motion-safe
+================================== */
+
+/* ====== Paleta Porcinet ====== */
+:root{
+  --pc-green:#1E5B3F;
+  --pc-green-600:#174a33;
+  --pc-blue:#3568ff;
+  --pc-amber:#f59e0b;
+
+  --pc-text:#0f172a;
+  --pc-muted:#64748b;
+
+  --pc-bg-1:#f8fafc;
+  --pc-bg-2:#eef2ff;
+  --pc-white:#ffffff;
+
+  --pc-border: rgba(15,23,42,.08);
+  --pc-border-strong: rgba(15,23,42,.14);
+  --pc-shadow: 0 8px 24px rgba(2,6,23,.08);
+  --pc-shadow-lg: 0 18px 40px rgba(2,6,23,.14);
+  --pc-ring: rgba(30,91,63,.22);
+}
+
+/* ====== Fondo y tipografía ====== */
+body{
+  background:
+    radial-gradient(1200px 600px at 20% -10%, #e6f5ed 0%, transparent 60%),
+    radial-gradient(1000px 600px at 110% -10%, #e9f0ff 0%, transparent 55%),
+    linear-gradient(180deg, var(--pc-bg-1), var(--pc-bg-2));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.page-title{
+  color:var(--pc-text);
+  font-weight:800;
+  letter-spacing:.2px;
+  line-height:1.15;
+}
+
+.page-subtitle{ color:var(--pc-muted) }
+
+/* ====== Utilidades ====== */
+.text-muted-2{ color:var(--pc-muted) }
+.gap-10{ gap:10px }
+
+/* ====== Accesibilidad (focus) ====== */
+:focus-visible{
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 3px var(--pc-ring);
+  border-radius: 12px;
+  transition: box-shadow .15s ease;
+}
+
+/* Respeta preferencias de movimiento */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+}
+
+/* ======================
+   TARJETAS (glass + hover)
+====================== */
+.pc-card{
+  border:1px solid var(--pc-border);
+  border-radius:18px;
+  background:rgba(255,255,255,.78);
+  backdrop-filter:saturate(120%) blur(6px);
+  box-shadow: var(--pc-shadow);
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease,
+    background-color .18s ease;
+  padding: 1.25rem;
+}
+
+/* Hover y Active */
+.pc-card:hover{
+  transform:translateY(-4px);
+  box-shadow: var(--pc-shadow-lg);
+  border-color: var(--pc-border-strong);
+}
+.pc-card:active{
+  transform:translateY(-2px) scale(.998);
+}
+
+/* Acentos por data-attr (compatible con tu HTML actual) */
+.pc-card[data-accent="green"]{ box-shadow: inset 0 6px 0 var(--pc-green) }
+.pc-card[data-accent="blue"] { box-shadow: inset 0 6px 0 var(--pc-blue)  }
+.pc-card[data-accent="amber"]{ box-shadow: inset 0 6px 0 var(--pc-amber) }
+
+/* ====== Iconos redondos ====== */
+.pc-icon{
+  width:42px;height:42px;display:inline-grid;place-items:center;
+  border-radius:12px;background:#eff6ff;color:#1d4ed8;font-size:1.1rem;
+  box-shadow: 0 6px 16px rgba(0,0,0,.06);
+  border:1px solid #e5ecff;
+}
+.pc-icon.green{background:#ecfdf5;color:var(--pc-green); border-color:#d9f7e8}
+.pc-icon.blue{background:#eef2ff;color:var(--pc-blue); border-color:#dde4ff}
+.pc-icon.amber{background:#fff7ed;color:#b45309; border-color:#fde2bd}
+
+/* ======================
+   BOTONES (conserva clases)
+====================== */
+
+/* Base */
+.btn-pill{
+  border-radius: 999px;
+  font-weight: 700;
+  padding: .45rem 1.1rem;
+  letter-spacing: .3px;
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease, border-color .22s ease, background .22s ease, color .22s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  border: 1.2px solid transparent;
+  will-change: transform;
+}
+.btn-pill:active{ transform: translateY(0) scale(.995) }
+
+/* Verde Porcinet */
+.btn-green{
+  background: linear-gradient(135deg, #1E5B3F, #2f855a);
+  border: none;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(30,91,63,0.26);
+}
+.btn-green:hover{
+  background: linear-gradient(135deg, #174a33, #246b48);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(30,91,63,0.3);
+}
+
+/* Azul (Alimentación) */
+.btn-blue{
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border: none;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(37,99,235,0.25);
+}
+.btn-blue:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(37,99,235,0.35);
+  filter: brightness(1.05);
+}
+
+/* Ghost mejorado */
+.btn-ghost{
+  color:var(--pc-text);
+  background:#fff;
+  border:1.8px solid rgba(15,23,42,.12);
+  font-weight:700;
+}
+.btn-ghost:hover{
+  background:#f9fafb;
+  border-color: rgba(15,23,42,.25);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
+}
+
+/* Chip “En construcción” */
+.badge-chip{
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+  color: #78350f;
+  border: none;
+  font-weight: 800;
+  letter-spacing: .2px;
+  padding:.28rem .65rem;
+  border-radius:999px;
+  box-shadow: 0 4px 10px rgba(251,191,36,.35);
+}
+
+/* ====== Cards del panel (estilo Porcinet) ====== */
+.pc-accent-amber { box-shadow: inset 0 6px 0 #F0B429; }  /* Inventario */
+.pc-accent-green { box-shadow: inset 0 6px 0 #1E5B3F; }  /* Salud */
+.pc-accent-blue  { box-shadow: inset 0 6px 0 #2B59FF; }  /* Alimentación */
+.pc-accent-gold  { box-shadow: inset 0 6px 0 #E9A200; }  /* Alertas */
+
+/* Badge del icono a la izquierda del título */
+.pc-icon-badge{
+  width: 42px; height: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  background: #fff6e6;
+  border: 1px solid #f3e3c8;
+  color: #B46A06;
+  font-size: 22px;
+  margin-right: .6rem;
+  box-shadow: 0 6px 16px rgba(0,0,0,.05);
+}
+
+/* Título del módulo */
+.pc-title{
+  font-weight: 800;
+  color: #3c2a22;
+  letter-spacing: .2px;
+  margin: 0;
+}
+
+/* Botones panel */
+.pc-btn-ghost{
+  background:#fff;
+  border: 1.6px solid #c9b8a5;
+  color:#46352b;
+  border-radius:14px;
+  padding:10px 16px;
+  font-weight:800;
+}
+.pc-btn-ghost:hover{ background:#faf3e6 }
+
+.pc-btn-amber{
+  background:#F0B429;
+  color:#241a14;
+  border:none;
+  border-radius:14px;
+  padding:10px 16px;
+  font-weight:900;
+}
+.pc-btn-amber:hover{ filter:brightness(1.05); color:#1d140f }
+
+/* Grupo de acciones */
+.pc-actions{ display:flex; gap:.6rem; flex-wrap:wrap }
+
+/* Texto atenuado */
+.pc-muted{ color:#7b6b5f }
+
+/* ======================
+   Estados y micro-detalles
+====================== */
+.btn-pill:is(:hover,:focus-visible){ outline: none }
+.btn-pill[disabled], .btn-pill:disabled{
+  opacity:.6; filter:saturate(.8);
+  cursor:not-allowed;
+  transform:none !important; box-shadow:none !important;
+}
+
+/* Sutil “lift” en elementos clicables dentro de tarjetas */
+.pc-card a:not(.btn-pill){
+  text-underline-offset: 3px;
+  color: var(--pc-blue);
+}
+.pc-card a:not(.btn-pill):hover{ filter:brightness(1.05) }
+
+/* ======================
+   Modo oscuro opcional
+   (Se activa agregando .dark al <html> o <body>)
+====================== */
+.dark :root{
+  --pc-text:#e5e7eb;
+  --pc-muted:#94a3b8;
+  --pc-bg-1:#0b1220;
+  --pc-bg-2:#0f172a;
+  --pc-white:#0f172a;
+  --pc-border: rgba(148,163,184,.15);
+  --pc-border-strong: rgba(148,163,184,.25);
+  --pc-shadow: 0 8px 24px rgba(0,0,0,.35);
+  --pc-shadow-lg: 0 18px 40px rgba(0,0,0,.5);
+  --pc-ring: rgba(80,160,120,.45);
+}
+
+.dark body{
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(30,91,63,.18) 0%, transparent 60%),
+    radial-gradient(1000px 600px at 110% -10%, rgba(53,104,255,.15) 0%, transparent 55%),
+    linear-gradient(180deg, var(--pc-bg-1), var(--pc-bg-2));
+}
+
+.dark .pc-card{
+  background: rgba(17,24,39,.75);
+  border-color: var(--pc-border);
+  color: var(--pc-text);
+}
+
+.dark .btn-ghost{
+  background:#0b1220; color:#e5e7eb;
+  border-color: rgba(148,163,184,.22);
+}
+.dark .btn-ghost:hover{
+  background:#0f172a;
+  border-color: rgba(148,163,184,.35);
+}
+
+.dark .pc-btn-ghost{
+  background:#0f172a; color:#e2dcd6;
+  border-color:#3b2f27;
+}
+.dark .pc-btn-ghost:hover{ background:#141a27 }
+
+.dark .pc-btn-amber{ color:#1b140f }
+.dark .pc-title{ color:#e7e2dd }
+.dark .pc-muted{ color:#b9aca2 }
+

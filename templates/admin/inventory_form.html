@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if item else 'Nuevo' }} producto | Admin Porcinet{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 820px;">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">
+      <i class="bi bi-box-seam me-2"></i>{{ 'Editar' if item else 'Nuevo' }} producto
+    </h4>
+    <a href="{{ url_for('admin_inventory') }}" class="btn btn-outline-secondary">Volver</a>
+  </div>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="alert alert-{{cat}} alert-dismissible fade show" role="alert">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="post" class="card shadow-sm p-3">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nombre *</label>
+        <input type="text" name="nombre_insumo" class="form-control" required
+               value="{{ item.nombre_insumo if item else '' }}">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Cantidad *</label>
+        <input type="number" name="cantidad" step="0.01" min="0.01" class="form-control" required
+               value="{{ item.cantidad if item else '' }}">
+        <div class="form-text">Debe ser numérica positiva.</div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Unidad</label>
+        <select name="unidad" class="form-select">
+          <option value="">—</option>
+          {% for u in unidades %}
+            <option value="{{ u }}" {{ 'selected' if item and item.unidad==u else '' }}>{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Categoría</label>
+        <select name="categoria" class="form-select">
+          <option value="">—</option>
+          {% for c in categorias %}
+            <option value="{{ c }}" {{ 'selected' if item and item.categoria==c else '' }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Costo unitario</label>
+        <input type="number" name="costo_unitario" step="0.01" min="0" class="form-control"
+               value="{{ item.costo_unitario if item else '' }}">
+        <div class="form-text">Opcional (0 permitido).</div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-check2"></i> Guardar
+      </button>
+      <a href="{{ url_for('admin_inventory') }}" class="btn btn-outline-secondary">Cancelar</a>
+      {% if item %}
+      <form method="post" action="{{ url_for('admin_inventory_delete', item_id=item.id) }}"
+            onsubmit="return confirm('¿Eliminar {{ item.nombre_insumo }}?');" class="ms-auto">
+        <button type="submit" class="btn btn-outline-danger">
+          <i class="bi bi-trash"></i> Eliminar
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

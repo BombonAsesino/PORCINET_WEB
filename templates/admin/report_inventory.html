@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Reporte de inventario | Admin Porcinet{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>Reporte de inventario</h4>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin_report_inventory_csv') }}">
+        <i class="bi bi-download"></i> CSV
+      </a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_reports_home') }}">Volver</a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Categoría</th>
+            <th class="text-end">Items</th>
+            <th class="text-end">Total cantidad</th>
+            <th class="text-end">Total valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in filas %}
+          <tr>
+            <td>{{ r.categoria }}</td>
+            <td class="text-end">{{ r.items }}</td>
+            <td class="text-end">{{ '%.2f'|format(r.total_cantidad) }}</td>
+            <td class="text-end">{{ '%.2f'|format(r.total_valor) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar animal' if animal else 'Nuevo animal' }} | Porcinet{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:680px">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="mb-3" style="color:#1E5B3F">{{ 'Editar animal' if animal else 'Nuevo animal' }}</h5>
+
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat,msg in msgs %}
+          <div class="alert alert-{{cat}} alert-dismissible fade show small py-2">{{msg}}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label">Código / Arete</label>
+          <input type="text" class="form-control" name="codigo"
+                 value="{{ animal.codigo_animal if animal else '' }}" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Nombre (opcional)</label>
+          <input type="text" class="form-control" name="nombre"
+                 value="{{ animal.nombre if animal else '' }}">
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-dark" type="submit">
+            <i class="bi bi-check2-circle me-1"></i> Guardar
+          </button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('animals_list') }}">
+            <i class="bi bi-arrow-left-circle me-1"></i> Volver
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

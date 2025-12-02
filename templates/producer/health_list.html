@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Salud animal | Porcinet{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Registros de salud</h4>
+        <a class="btn btn-success" href="{{ url_for('health_new') }}">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo registro
+        </a>
+
+
+        <a href="{{ url_for('producer_home') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left-circle me-1"></i> Volver al panel
+        </a>
+
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat,msg in msgs %}
+    <div class="alert alert-{{cat}} alert-dismissible fade show small py-2">{{msg}}</div>
+    {% endfor %}
+    {% endwith %}
+
+    {% if registros %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Animal</th>
+                    <th>Tratamiento</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg, animal in registros %}
+                <tr>
+                    <td>{{ reg.fecha.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ animal.codigo_animal }}{% if animal.nombre %} — {{ animal.nombre }}{% endif %}</td>
+                    <td>{{ reg.tratamiento }}</td>
+                    <td>{{ reg.descripcion or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Aún no tienes registros de salud.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Panel del productor | Porcinet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="page-title mb-1">Bienvenido, {{ nombre }}</h2>
+  <p class="page-subtitle mb-4">Panel del productor. Aquí accederás a Salud, Alimentación y Alertas.</p>
+
+  {% if not has_animals %}
+  <div class="alert alert-warning d-flex align-items-center" role="alert">
+    <i class="bi bi-info-circle me-2"></i>
+    <div>Para empezar, agrega tus animales. <a href="{{ url_for('animal_new') }}" class="alert-link">Añadir animal</a></div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- SALUD -->
+    <div class="col-lg-4">
+      <div class="pc-card h-100" data-accent="green">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-10 mb-2">
+            <div class="pc-icon green"><i class="bi bi-shield-plus"></i></div>
+            <h5 class="mb-0">Salud animal</h5>
+          </div>
+          <p class="text-muted-2">Registra vacunas, desparasitaciones y controles.</p>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('health_list') }}" class="btn btn-ghost btn-pill">Ver registros</a>
+            <a href="{{ url_for('health_new') }}" class="btn btn-green btn-pill">Nuevo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANIMALES -->
+    <div class="col-lg-4">
+      <div class="pc-card h-100" data-accent="green">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-10 mb-2">
+            <div class="pc-icon green"><i class="bi bi-collection"></i></div>
+            <h5 class="mb-0">Mis animales</h5>
+          </div>
+          <p class="text-muted-2">Gestiona tu lista de animales.</p>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('animals_list') }}" class="btn btn-ghost btn-pill">Ver listado</a>
+            <a href="{{ url_for('animal_new') }}" class="btn btn-green btn-pill">Agregar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- ALIMENTACIÓN -->
+    <div class="col-lg-4">
+      <div class="pc-card h-100" data-accent="blue">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-10 mb-2">
+            <div class="pc-icon blue"><i class="bi bi-basket"></i></div>
+            <h5 class="mb-0">Alimentación</h5>
+          </div>
+          <p class="text-muted-2">Registra raciones, categorías y costos.</p>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('feed_list') }}" class="btn btn-ghost btn-pill">Ver registros</a>
+            <a href="{{ url_for('feed_new') }}" class="btn btn-blue btn-pill">Nuevo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTAS -->
+   <div class="col-lg-4">
+  <div class="pc-card h-100" data-accent="amber">
+    <div class="card-body">
+      <div class="d-flex align-items-center gap-10 mb-2">
+        <div class="pc-icon amber"><i class="bi bi-bell"></i></div>
+        <h5 class="mb-0">Alertas</h5>
+      </div>
+      <p class="text-muted-2">Crea recordatorios con fecha y hora.</p>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('alert_list') }}" class="btn btn-ghost btn-pill">Ver alertas</a>
+        <a href="{{ url_for('alert_new') }}" class="btn btn-warning btn-pill text-dark">Nueva</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tarjeta: Inventario -->
+<div class="pc-card pc-accent-amber">
+  <div class="d-flex align-items-center mb-2">
+    <div class="pc-icon-badge">📦</div>
+    <h5 class="pc-title">Inventario</h5>
+  </div>
+
+  <p class="pc-muted mb-3">
+    Registra productos, cantidades y costos para mantener control.
+  </p>
+
+  <div class="pc-actions">
+    <a href="{{ url_for('inventory_list') }}" class="pc-btn-ghost">Ver listado</a>
+    <a href="{{ url_for('inventory_new') }}" class="pc-btn-amber">Nuevo</a>
+  </div>
+</div>
+
+
+
+{% endblock %}

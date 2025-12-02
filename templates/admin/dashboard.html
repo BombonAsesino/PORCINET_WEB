@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block title %}Panel de Administración | Porcinet{% endblock %}
+{% block content %}
+
+<style>
+  :root{
+    /* Terracota + beige */
+    --pc-rose:#843a3a; 
+    --pc-rose-700:#6e2525; 
+    --pc-rose-light:#c57d7d;
+
+    --pc-ink:#0f172a; 
+    --pc-muted:#6b7280;
+
+    --pc-card:#ffffff; 
+    --pc-surface:rgba(255,255,255,.85);
+    --pc-border:rgba(15,23,42,.10);
+
+    --pc-bg:#FFF7EA; 
+    --pc-bg2:#F6EBDC;
+
+    --shadow:0 12px 35px rgba(0,0,0,.18);
+    --glow:0 12px 35px rgba(132,58,58,.22); /* glow cálido sutil */
+
+    /* Terracota “solo borde” */
+    --tc:#8B3A3A;
+    --tc-700:#6F2E2E;
+    --tc-soft: rgba(139,58,58,.08);
+    --tc-ring: rgba(139,58,58,.25);
+  }
+  :root[data-theme="dark"]{
+    --pc-ink:#f0f0f0; 
+    --pc-muted:#a7adbb;
+    --pc-card:#121417; 
+    --pc-surface:rgba(18,20,23,.85);
+    --pc-border:rgba(255,255,255,.10);
+    --pc-bg:#0f1114; 
+    --pc-bg2:#15181c;
+    --shadow:0 12px 35px rgba(0,0,0,.55);
+    --glow:0 16px 45px rgba(139,58,58,.24);
+    --tc-soft: rgba(139,58,58,.12);
+    --tc-ring: rgba(139,58,58,.35);
+  }
+
+  .adm-canvas{
+    min-height: calc(100vh - 72px);
+    background:
+      radial-gradient(900px 550px at 90% -10%, rgba(132,58,58,.15), transparent 60%),
+      radial-gradient(800px 500px at -10% 110%, rgba(132,58,58,.10), transparent 60%),
+      linear-gradient(180deg,var(--pc-bg),var(--pc-bg2));
+    position:relative; overflow:hidden;
+  }
+  :root[data-theme="dark"] .adm-canvas{
+    background:
+      radial-gradient(900px 550px at 90% -10%, rgba(132,58,58,.15), transparent 60%),
+      radial-gradient(800px 500px at -10% 110%, rgba(132,58,58,.12), transparent 60%),
+      linear-gradient(180deg,var(--pc-bg),var(--pc-bg2));
+  }
+  
+  /* Partículas flotantes suaves */
+  .dot{ 
+    position:absolute; width:12px; height:12px; border-radius:50%; 
+    background: rgba(132,58,58,.22);
+    filter:blur(2px); 
+    animation: float 14s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(132,58,58,.18);
+  }
+  @keyframes float { 
+    0%,100%{ transform:translateY(0) rotate(0deg);} 
+    50%{ transform:translateY(-20px) rotate(180deg);} 
+  }
+  .dot:nth-child(1){ top:8%; left:12%; animation-delay:.2s }
+  .dot:nth-child(2){ top:22%; right:14%; animation-delay:1.2s }
+  .dot:nth-child(3){ bottom:18%; left:18%; animation-delay:2.1s }
+  .dot:nth-child(4){ bottom:12%; right:15%; animation-delay:2.9s }
+
+  .adm-wrap{ display:grid; grid-template-columns: 260px 1fr; gap:20px; }
+  @media (max-width:992px){ .adm-wrap{ grid-template-columns: 1fr } }
+
+  .adm-aside{
+    position:sticky; top:12px; align-self:start;
+    background:var(--pc-surface); backdrop-filter:blur(20px);
+    border:1px solid var(--pc-border); border-radius:20px; padding:20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .adm-aside:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  
+  .brand{ 
+    display:flex; align-items:center; gap:.6rem; 
+    font-weight:900; color:var(--pc-rose); margin-bottom:15px;
+    font-size: 1.3rem;
+    text-shadow: 0 0 10px rgba(132,58,58,.18);
+  }
+  :root[data-theme="dark"] .brand{ 
+    color:#ff9e9e; 
+    text-shadow: 0 0 10px rgba(255,158,158,.2);
+  }
+  
+  .nav a{
+    display:flex; align-items:center; gap:.6rem;
+    padding:.85rem 1rem; border-radius:14px;
+    font-weight:600; color:var(--pc-ink); text-decoration:none;
+    border:1px solid transparent; transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav a::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+    transition: left 0.5s;
+  }
+  .nav a:hover::before { left: 100%; }
+  .nav a:hover{ 
+    background:var(--pc-card); 
+    border-color:var(--pc-border); 
+    transform:translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+  .nav .active{ 
+    background:var(--pc-card); 
+    border-color:var(--pc-border); 
+    box-shadow:0 8px 22px rgba(0,0,0,.18);
+    transform: translateY(-2px);
+  }
+
+  .hero{
+    background:var(--pc-surface);
+    border-radius:20px; border:1px solid var(--pc-border);
+    padding:25px; margin-bottom:20px;
+    backdrop-filter:blur(15px); box-shadow: var(--shadow);
+    position:relative;
+    transition: all 0.3s ease;
+  }
+  .hero:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+
+  /* ===== BOTONES ===== */
+  /* Outline terracota (borde-only) */
+  .btn-porcinet{
+    border:2px solid var(--tc);
+    background: transparent;
+    color: var(--tc-700);
+    border-radius:16px; font-weight:800; padding:.7rem 1.5rem;
+    box-shadow: inset 0 0 0 1px var(--tc-soft);
+    transition: all .22s ease;
+  }
+  .btn-porcinet:hover{
+    background: var(--tc-soft);
+    color: var(--tc-700);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px var(--glow);
+  }
+  .btn-porcinet:active{ transform: scale(.97); box-shadow:none; }
+
+  /* NUEVO: Variante sólida para héroe (mejor legibilidad en claro) */
+  .btn-porcinet-solid{
+    background: linear-gradient(135deg, var(--tc), var(--tc-700));
+    color:#fff !important;
+    border:2px solid var(--tc);
+    border-radius:16px; font-weight:900; padding:.7rem 1.5rem;
+    box-shadow: 0 10px 24px rgba(139,58,58,.25);
+    transition: transform .2s ease, filter .2s ease, box-shadow .25s ease;
+  }
+  .btn-porcinet-solid:hover{ transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 16px 32px rgba(139,58,58,.32); }
+  .btn-porcinet-solid:active{ transform: scale(.97); box-shadow:none; }
+
+  .btn-ghost{
+    border:2px solid var(--pc-border);
+    background:transparent;
+    border-radius:16px; font-weight:700; padding:.7rem 1.3rem;
+    color:var(--pc-ink); transition: all .22s ease;
+  }
+  :root[data-theme="dark"] .btn-ghost{ color:#e8e8e8; border-color:rgba(255,255,255,.2); }
+  .btn-ghost:hover{
+    border-color: var(--tc);
+    background: var(--tc-soft);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+  }
+
+  /* “outline-neon” → outline terracota */
+  .btn-outline-neon{
+    --bs-btn-color: var(--tc-700);
+    --bs-btn-border-color: var(--tc);
+    --bs-btn-hover-color: var(--tc-700);
+    --bs-btn-hover-bg: var(--tc-soft);
+    --bs-btn-hover-border-color: var(--tc);
+    --bs-btn-active-bg: rgba(139,58,58,.18);
+    --bs-btn-active-border-color: var(--tc);
+    border-radius: 999px; font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--tc-soft);
+    transition: all .22s ease;
+  }
+  .btn-outline-neon:hover{ transform: translateY(-2px); box-shadow: 0 6px 14px var(--glow); }
+
+  .theme-toggle{ 
+    display:inline-flex; align-items:center; gap:.5rem; 
+    border:1px solid var(--pc-border);
+    background:var(--pc-card); color:var(--pc-ink); 
+    border-radius:999px; padding:.5rem .9rem; font-weight:700;
+    transition: all .22s ease; cursor: pointer;
+  }
+  .theme-toggle:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+  .theme-toggle .dot{ 
+    width:12px; height:12px; border-radius:50%; 
+    background:#ffd166; box-shadow: 0 0 8px #ffd166; animation:none; position: static;
+  }
+  :root[data-theme="dark"] .theme-toggle .dot{ background:#7dd3fc; box-shadow: 0 0 8px #7dd3fc; }
+
+  /* KPIs */
+  .kpi{
+    border:1px solid var(--pc-border); border-radius:20px; background:var(--pc-card);
+    padding:20px; text-align:left; box-shadow:0 8px 24px rgba(0,0,0,.08); 
+    transition: all 0.25s ease; position: relative; overflow: hidden;
+  }
+  .kpi::before{
+    content:""; position:absolute; top:0; left:0; width:100%; height:4px;
+    background: linear-gradient(90deg, var(--tc), var(--pc-rose-light));
+    transform: scaleX(0); transform-origin:left; transition: transform .25s ease;
+  }
+  .kpi:hover::before{ transform: scaleX(1); }
+  .kpi:hover{ transform:translateY(-6px); box-shadow: var(--glow), 0 15px 30px rgba(0,0,0,0.12); }
+  .kpi h6{ color:var(--pc-muted); font-weight:700; margin:0 0 10px; font-size:.9rem; text-transform:uppercase; letter-spacing:1px; }
+  .num{ font-size:2.5rem; font-weight:900; color:var(--pc-ink); margin-bottom:10px; display:block; }
+
+  /* Tabla */
+  .card-table{ 
+    border:1px solid var(--pc-border); border-radius:20px; background:var(--pc-card); 
+    overflow:hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: all .25s ease;
+  }
+  .card-table:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,0,0,0.12); }
+  .head{ font-weight:800; padding:18px 20px; border-bottom:1px solid var(--pc-border); color:var(--pc-ink); background: var(--pc-surface); font-size:1.2rem; }
+
+  .table th{ font-weight:700; color:var(--pc-ink); border-bottom:2px solid var(--pc-border); padding:15px; }
+  .table td{ padding:12px 15px; border-bottom:1px solid var(--pc-border); transition: background .2s ease, transform .2s ease; }
+  .table tbody tr:hover td{ background-color: var(--tc-soft); transform: none; }
+/* ===============================
+ /* === FIX BOTÓN "CERRAR SESIÓN" EN MODO OSCURO (HEADER) === */
+:root[data-theme="dark"] .btn-ghost {
+  border: 2px solid rgba(255,255,255,.55) !important;
+  color: #a71414 !important;
+  background: rgba(255,255,255,.08) !important;
+  box-shadow: 0 0 8px rgba(255,255,255,.18);
+}
+
+:root[data-theme="dark"] .btn-ghost:hover {
+  background: rgba(255,255,255,.18) !important;
+  border-color: #c36e6e !important;
+  transform: translateY(-3px);
+  box-shadow: 0 0 12px rgba(255,255,255,.35);
+  color: #1a1111 !important;
+}
+
+/* Paleta y tokens internos */
+:root[data-theme="dark"] .card-table .table{
+  --tbl-bg:#14171d;
+  --tbl-bg-2:#0f1318;
+  --tbl-hover:#1e242c;
+  --tbl-border:rgba(255,255,255,.08);
+  --tbl-text:#e8edf6;
+  --tbl-muted:#cbd2de;
+  color:var(--tbl-text);
+}
+
+/* Encabezado */
+:root[data-theme="dark"] .card-table .table thead th{
+  color:#f3f7ff;
+  background:#0f1216;
+  border-bottom:2px solid var(--tbl-border);
+  padding:14px 16px;
+}
+
+/* Zebra legible */
+:root[data-theme="dark"] .card-table .table tbody tr:nth-child(odd) td{
+  background:var(--tbl-bg);
+}
+:root[data-theme="dark"] .card-table .table tbody tr:nth-child(even) td{
+  background:var(--tbl-bg-2);
+}
+
+/* Celdas y bordes */
+:root[data-theme="dark"] .card-table .table td{
+  color:var(--tbl-text);
+  border-bottom:1px solid var(--tbl-border);
+  padding:13px 16px;
+}
+
+/* Hover claro y sin “desaparecer” texto */
+:root[data-theme="dark"] .card-table .table tbody tr:hover td{
+  background:var(--tbl-hover);
+}
+
+/* Textos “muted” dentro de la tabla (evitar opacidad 50%) */
+:root[data-theme="dark"] .card-table .table .text-muted,
+:root[data-theme="dark"] .card-table .table .opacity-50,
+:root[data-theme="dark"] .card-table .table .opacity-75{
+  color:var(--tbl-muted) !important;
+  opacity:1 !important;
+}
+
+/* Enlaces dentro de la tabla */
+:root[data-theme="dark"] .card-table .table a{
+  color:#f0f4ff;
+  text-underline-offset:3px;
+}
+:root[data-theme="dark"] .card-table .table a:hover{
+  color:#ffffff;
+}
+
+/* Esquinas redondeadas (arriba/abajo) */
+:root[data-theme="dark"] .card-table .table thead tr:first-child th:first-child{
+  border-top-left-radius:12px;
+}
+:root[data-theme="dark"] .card-table .table thead tr:first-child th:last-child{
+  border-top-right-radius:12px;
+}
+:root[data-theme="dark"] .card-table .table tbody tr:last-child td:first-child{
+  border-bottom-left-radius:12px;
+}
+:root[data-theme="dark"] .card-table .table tbody tr:last-child td:last-child{
+  border-bottom-right-radius:12px;
+}
+
+
+  /* Aparición */
+  .fade-up{ opacity:0; transform:translateY(20px); transition:.6s ease; }
+  .reveal{ opacity:1; transform:translateY(0); }
+
+  /* Antes “neon-text”: ahora acento sobrio */
+  .neon-text{ 
+    color: var(--pc-ink); 
+    text-shadow: 0 1px 0 rgba(0,0,0,.06);
+    border-bottom: 2px solid var(--tc-soft);
+    padding-bottom: 2px;
+  }
+</style>
+
+<div class="adm-canvas py-4">
+  <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+
+  <div class="container fade-up">
+    <div class="adm-wrap">
+
+      <!-- SIDEBAR -->
+      <aside class="adm-aside fade-up">
+        <div class="brand"><i class="bi bi-piggy-bank-fill"></i> Porcinet Admin</div>
+        <nav class="nav d-grid gap-2">
+          <a class="active" href="{{ url_for('admin_home') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a href="{{ url_for('admin_users') }}"><i class="bi bi-people"></i> Usuarios</a>
+          <a href="{{ url_for('admin_animals') }}"><i class="bi bi-piggy-bank"></i> Animales</a>
+          <a href="{{ url_for('admin_alerts') }}"><i class="bi bi-bell"></i> Alertas</a>
+          <a href="{{ url_for('admin_inventory') }}"><i class="bi bi-box-seam"></i> Inventario</a>
+          <a href="{{ url_for('admin_reports_home') }}"><i class="bi bi-graph-up-arrow"></i> Reportes</a>
+          <a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a>
+        </nav>
+      </aside>
+
+      <!-- MAIN -->
+      <main>
+
+        <!-- Header -->
+        <section class="hero fade-up">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <h4 class="fw-bold mb-2 neon-text">Hola, {{ nombre }} 👋</h4>
+              <p class="mb-0" style="color:var(--pc-muted)">Bienvenido al panel de administración de <strong>Porcinet</strong>.</p>
+            </div>
+            <div class="d-flex gap-3">
+              <button id="themeBtn" class="theme-toggle" type="button" aria-label="Cambiar tema">
+                <span class="dot"></span><span id="themeTxt">Claro</span>
+              </button>
+              <a href="{{ url_for('logout') }}" class="btn-ghost">Cerrar sesión</a>
+              <!-- Accesos rápidos: ahora SOLID para máxima legibilidad en claro -->
+              <a href="{{ url_for('admin_reports_home') }}" class="btn-porcinet-solid">📊 Reportes</a>
+              <a href="{{ url_for('admin_users') }}" class="btn-porcinet-solid">+ Nueva acción</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPIs -->
+        <section class="row g-4">
+          <div class="col-md-3 fade-up">
+            <div class="kpi">
+              <h6>Usuarios</h6>
+              <span class="num">{{ total_usuarios }}</span>
+              <a class="btn btn-sm btn-outline-neon mt-2" href="{{ url_for('admin_users') }}">→ Gestionar</a>
+            </div>
+          </div>
+          <div class="col-md-3 fade-up">
+            <div class="kpi">
+              <h6>Animales</h6>
+              <span class="num">{{ total_animales }}</span>
+              <a class="btn btn-sm btn-outline-neon mt-2" href="{{ url_for('admin_animals') }}">→ Ver listado</a>
+            </div>
+          </div>
+          <div class="col-md-3 fade-up">
+            <div class="kpi">
+              <h6>Alertas pendientes</h6>
+              <span class="num">{{ total_alertas }}</span>
+              <a class="btn btn-sm btn-outline-neon mt-2" href="{{ url_for('admin_alerts') }}">→ Revisar</a>
+            </div>
+          </div>
+          <div class="col-md-3 fade-up">
+            <div class="kpi">
+              <h6>Inventario</h6>
+              <span class="num">{{ total_insumos }}</span>
+              <a class="btn btn-sm btn-outline-neon mt-2" href="{{ url_for('admin_inventory') }}">→ Inventario</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI de Reportes -->
+        <section class="row g-4 mt-2">
+          <div class="col-md-3 fade-up">
+            <div class="kpi">
+              <h6>Reportes</h6>
+              <span class="num">→</span>
+              <a class="btn btn-sm btn-outline-neon mt-2" href="{{ url_for('admin_reports_home') }}">→ Ver reportes</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Actividad reciente -->
+        <section class="card-table mt-5 fade-up">
+          <div class="head">Actividad reciente</div>
+          <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+              <thead>
+                <tr><th>Fecha</th><th>Acción</th><th>Usuario</th><th>Detalle</th></tr>
+              </thead>
+              <tbody>
+                {% if actividad %}
+                  {% for row in actividad %}
+                  <tr><td>{{ row.fecha }}</td><td>{{ row.accion }}</td><td>{{ row.usuario }}</td><td>{{ row.detalle }}</td></tr>
+                  {% endfor %}
+                {% else %}
+                  <tr><td colspan="4" class="text-muted">Sin registros</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Aparición suave
+  const io = new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('reveal')), {threshold:.1});
+  document.querySelectorAll('.fade-up').forEach(el=>io.observe(el));
+
+  // THEME TOGGLE (persistente)
+  (function(){
+    const root = document.documentElement;
+    const btn  = document.getElementById('themeBtn');
+    const txt  = document.getElementById('themeTxt');
+
+    const saved = localStorage.getItem('porcinet_theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initial = saved || (prefersDark ? 'dark' : 'light');
+    if(initial === 'dark'){ root.setAttribute('data-theme','dark'); txt.textContent='Oscuro'; }
+
+    btn.addEventListener('click', ()=>{
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      txt.textContent = isDark ? 'Claro' : 'Oscuro';
+      localStorage.setItem('porcinet_theme', isDark ? 'light' : 'dark');
+    });
+  })();
+</script>
+
+{% endblock %}

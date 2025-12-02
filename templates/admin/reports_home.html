@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Reportes | Admin Porcinet{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h4 class="mb-3"><i class="bi bi-graph-up-arrow me-2"></i> Reportes</h4>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="alert alert-{{cat}} alert-dismissible fade show" role="alert">
+        {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Productores</h5>
+          <p class="text-muted mb-2">Resumen por productor (animales, alertas pendientes e items de inventario).</p>
+          <p class="mb-3"><span class="badge bg-secondary">Total productores: {{ total_productores }}</span></p>
+          <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="{{ url_for('admin_report_producers') }}">
+              <i class="bi bi-eye"></i> Ver en pantalla
+            </a>
+            <a class="btn btn-outline-primary" href="{{ url_for('admin_report_producers_csv') }}">
+              <i class="bi bi-download"></i> Descargar CSV
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">Inventario</h5>
+          <p class="text-muted mb-2">Agrupación por categoría con totales y valor estimado.</p>
+          <p class="mb-3"><span class="badge bg-secondary">Items registrados: {{ total_items_inv }}</span></p>
+          <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="{{ url_for('admin_report_inventory') }}">
+              <i class="bi bi-eye"></i> Ver en pantalla
+            </a>
+            <a class="btn btn-outline-primary" href="{{ url_for('admin_report_inventory_csv') }}">
+              <i class="bi bi-download"></i> Descargar CSV
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="{{ url_for('admin_home') }}" class="btn btn-outline-secondary mt-3">← Volver al dashboard</a>
+</div>
+{% endblock %}
